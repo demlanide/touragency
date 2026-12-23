@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Inside the Registan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;600;700&display=swap"></noscript>
+<style>
+:root{color-scheme:light;--madder:#7a1024;--deep:#4b0715;--milk:#fff0df;--ink:#1a1c46;--saff:#f6b021;--teal:#0f9e98;--cob:#1d3fb0;--disp:"Dela Gothic One","Arial Black",sans-serif;--g:max(14px,env(safe-area-inset-left));--b:max(14px,env(safe-area-inset-bottom));--t:max(14px,env(safe-area-inset-top))}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0d1a52;color:var(--ink);font:16px/1.45 "Golos Text",system-ui,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:0}:focus-visible{outline:3px solid var(--saff);outline-offset:3px}[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-4px}canvas.drag{cursor:grabbing}
+.hud{position:fixed;z-index:2}.hud,.card,.bar{-webkit-user-select:none;user-select:none}
+.back{left:var(--g);top:var(--t);min-height:48px;padding:0 18px;background:var(--milk);font-weight:700}
+.map{right:var(--g);top:var(--t);width:190px;background:var(--milk);padding:8px;display:block}.map svg{display:block;width:100%;height:auto;cursor:pointer}.map .c{fill:#ffe1a6}.map .m{fill:var(--cob)}.map .q{fill:#e8cda4}.map .n{fill:var(--teal);stroke:var(--milk);stroke-width:2}
+.card{left:var(--g);bottom:calc(var(--b) + 68px);width:min(370px,calc(100vw - 28px));background:var(--milk);padding:18px 20px 20px;border-top:8px solid var(--teal)}
+.card h1{font:400 25px/1.08 var(--disp);margin:0;text-wrap:balance}.card small{display:block;font-size:15px;font-weight:600;margin-top:5px}.card p{margin:9px 0 0}.card .x{position:absolute;right:4px;top:4px;width:44px;height:44px;background:none;font-size:24px;line-height:1}
+.card .tg{display:none}
+.bar{left:var(--g);right:var(--g);bottom:var(--b);display:flex;gap:8px;align-items:stretch;pointer-events:none}.bar>*{pointer-events:auto}
+.b{min-height:52px;padding:0 18px;background:var(--milk);font-weight:700}.b.go{background:var(--saff)}.b[aria-expanded=true],.b[aria-pressed=true]{background:var(--ink);color:#fff}
+.time{display:flex;background:var(--milk);margin-left:auto}.time button{background:none;min-height:52px;padding:0 13px;font-weight:600}.time button[aria-pressed=true]{background:var(--ink);color:#fff}
+.yarn{display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--madder);color:var(--milk);font-weight:700;min-height:52px;white-space:nowrap}.yarn i{width:20px;height:20px;border-radius:50%;background:repeating-linear-gradient(35deg,#ffd04a 0 3px,#e59a1c 3px 5px)}
+.list{left:var(--g);bottom:calc(var(--b) + 60px);background:var(--milk);width:min(370px,calc(100vw - 28px));max-height:min(62vh,520px);overflow:auto;padding:8px;z-index:4}.list h2{font:400 16px/1.2 var(--disp);margin:12px 12px 4px}.list button{display:block;width:100%;text-align:left;min-height:46px;padding:6px 12px;background:none;font-weight:600}.list button:hover,.list button[aria-current=true]{background:#ffdf9c}
+.tip{left:50%;top:var(--t);transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;font-weight:600;max-width:min(430px,calc(100vw - 28px));text-align:center;z-index:3}
+.act{left:50%;bottom:calc(var(--b) + 76px);transform:translateX(-50%);z-index:3}
+.joy{left:calc(var(--g) + 6px);bottom:calc(var(--b) + 72px);width:124px;height:124px;border-radius:50%;background:rgba(255,240,223,.28);border:3px solid rgba(255,240,223,.75);touch-action:none;display:none}.joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--milk)}
+#fade{position:fixed;inset:0;background:#0d1a52;z-index:1;opacity:0;pointer-events:none;transition:opacity .22s}#fade.on{opacity:1}
+#load{position:fixed;inset:0;z-index:9;background:var(--cob);color:#fff;display:grid;place-content:center;justify-items:center;gap:22px;text-align:center;padding:24px;transition:opacity .5s}#load h1{font:400 clamp(30px,6vw,58px)/1.05 var(--disp);margin:0;text-wrap:balance}#load p{margin:0;max-width:34ch}#load .gate{width:150px;height:190px;overflow:visible}#load .gate path{fill:none;stroke:#fff;stroke-width:7;stroke-linejoin:round}#load .gate .f{stroke:var(--saff);stroke-dasharray:1;stroke-dashoffset:1}
+@media (max-width:720px),(max-height:520px){.map{width:118px;padding:5px}.back{padding:0 14px}
+ .bar{gap:6px}#tour{padding:0 6px!important}.b{padding:0 12px;min-height:50px;font-size:15px}.time button{display:none;padding:0 12px;font-size:15px;min-height:50px}.time button[aria-pressed=true]{display:block;background:var(--milk);color:var(--ink)}.yarn{padding:0 10px;min-height:50px;font-size:15px}
+ .card{left:var(--g);top:calc(var(--t) + 58px);bottom:auto;width:calc(100vw - 28px - 118px - 10px);max-width:330px;padding:10px 12px 11px;border-top-width:6px}.card h1{font-size:17px}.card small{font-size:14px;margin-top:3px}.card .x{display:none}.card .tg{display:block;background:none;padding:0;min-height:44px;margin:0 0 -10px;font-weight:700;text-decoration:underline;text-underline-offset:3px}.card p{display:none}.card.open{width:calc(100vw - 28px);max-width:none;z-index:4}.card.open p{display:block}.tip{top:auto;bottom:calc(var(--b) + 214px);width:max-content}.act{left:auto;right:var(--g);transform:none}}
+@media (pointer:coarse){.joy{display:block}.card{bottom:auto;top:calc(var(--t) + 58px)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="c" tabindex="0" aria-label="The Registan in 3D. Walk with the arrow keys or W, A, S, D; drag to look around."></canvas><div id="fade"></div>
+<button class="hud back" id="back">Leave the Registan</button>
+<div class="hud map" id="map"></div>
+<section class="hud card" id="card" aria-live="polite"><button class="x" id="cx" aria-label="Close this card">×</button><h1 id="ct"></h1><small id="cs"></small><p id="cp"></p><button class="tg" id="ctg" aria-expanded="false">Read more</button></section>
+<div class="hud tip" id="tip" hidden></div><button class="hud b go act" id="act" hidden>Climb the minaret</button>
+<div class="hud joy" id="joy" aria-hidden="true"><i></i></div>
+<nav class="hud list" id="list" hidden aria-label="Places"></nav>
+<div class="hud bar"><button class="b" id="pl" aria-expanded="false" aria-controls="list">Places</button><button class="b go" id="tour" aria-pressed="false">Walk me round</button><div class="yarn" title="Yarn balls found"><i></i><span id="yn">0 / 7</span></div><div class="time" id="time" role="group" aria-label="Time of day"></div></div>
+<div id="load"><svg class="gate" viewBox="0 0 150 190" aria-hidden="true"><path d="M4 186V4h142v182M28 186V96C28 58 58 44 75 26c17 18 47 32 47 70v90"/><path class="f" id="gate" pathLength="1" d="M28 186V96C28 58 58 44 75 26c17 18 47 32 47 70v90"/></svg><h1>Inside the Registan</h1><p id="lp">Laying the tiles…</p></div>
+<script src="vendor/three.min.js"></script><script src="m/index.js"></script><script src="models-kit.js"></script><script src="registan.js"></script>
+<script>
+const $=i=>document.getElementById(i), touch=matchMedia('(pointer:coarse)').matches, mobile=touch||Math.min(innerWidth,innerHeight)<600, store={get(){try{return JSON.parse(localStorage.getItem('rg-yarn'))||[]}catch{return[]}},set(v){try{localStorage.setItem('rg-yarn',JSON.stringify(v))}catch{}}};
+const INFO={
+ square:['Registan Square','Samarkand, Uzbekistan','The name means “place of sand”. Three madrasas, Islamic colleges, close the square on three sides. The first is more than two centuries older than the last.'],
+ steps:['The viewing steps','South side of the square','The one side left open. From here all three gates line up in a single glance, which is why everyone stops on these steps.'],
+ ub:['Ulugh Beg Madrasa','Built 1417–1420','The oldest of the three. Its founder was a ruler and an astronomer, so the mosaic over the arch is a sky full of stars.'],
+ ubin:['Ulugh Beg’s courtyard','Two floors of student rooms','Students lived behind these small doors and studied in the halls. Ulugh Beg himself taught here.'],
+ hall:['The star hall','Our own invention','A study hall as we imagine it for an astronomer prince: his books, a model of the heavens and a star map overhead. The real rooms look different.'],
+ top:['Up the minaret','Ulugh Beg Madrasa','The minarets have been straightened and repaired, and one still leans a little. Look down: the student rooms run all the way round each courtyard.'],
+ sd:['Sher-Dor Madrasa','Built 1619–1636','The name means “with lions”, yet the animals over the arch look like tigers. They chase white deer with a sun on their backs, and the sun has a face.'],
+ sdin:['Sher-Dor’s courtyard','Four tall arches, one on each side','Every surface you see was meant to be read or followed with the eye: script, stars, stems and flowers. One of the student rooms is open. Can you find it?'],
+ cell:['A student’s room','Called a hujra','Quilts by day stacked on the chest, books in the wall niches, tea on the floor table. We furnished it from imagination.'],
+ tk:['Tilya-Kori Madrasa','Built 1646–1660','The youngest and widest of the three. It was a college and the city’s main mosque at once.'],
+ tkin:['Tilya-Kori’s courtyard','The mosque is under the blue dome','From outside the building keeps its secret. Go through the tall arch below the dome.'],
+ gold:['The golden mosque','Tilya-Kori means “covered in gold”','Gold leaf over raised ornament on deep blue. Now look up. In the real hall the ceiling is flat, and shrinking patterns make it look like a dome.'] };
+const GROUPS=[['The square',['square','steps']],['Ulugh Beg Madrasa',['ub','ubin','hall','top']],['Tilya-Kori Madrasa',['tk','tkin','gold']],['Sher-Dor Madrasa',['sd','sdin','cell']]], TM=[['morning','Morning'],['noon','Midday'],['sunset','Sunset'],['night','Night']];
+const NAME={ub:'The gate of stars',tk:'The great gate',sd:'The gate of tigers'};
+let W=null, closed={}, cur='', tipT=0;
+const tip=(s,ms=5200)=>{ const e=$('tip'); e.textContent=s; e.hidden=false; clearTimeout(tipT); tipT=setTimeout(()=>e.hidden=true,ms); };
+function card(z) { cur=z; const [a,b,c]=INFO[z]; $('ct').textContent=a; $('cs').textContent=b; $('cp').textContent=c; $('card').hidden=!!closed[z]; $('card').classList.remove('open'); $('ctg').textContent='Read more'; $('ctg').setAttribute('aria-expanded',false); document.querySelectorAll('#list button').forEach(b=>b.setAttribute('aria-current',b.dataset.p===z)); $('act').textContent=z==='top'?'Back down':'Climb the minaret'; $('act').hidden=z!=='top'&&!(W&&W.st.foot); }
+$('cx').onclick=()=>{ closed[cur]=1; $('card').hidden=true; }; $('ctg').onclick=()=>{ const o=$('card').classList.toggle('open'); $('ctg').textContent=o?'Close':'Read more'; $('ctg').setAttribute('aria-expanded',o); };
+$('list').innerHTML=GROUPS.map(([h,l])=>`<h2>${h}</h2>`+l.map(p=>`<button data-p="${p}">${NAME[p]||INFO[p][0]}</button>`).join('')).join('');
+const menu=o=>{ $('list').hidden=!o; $('pl').setAttribute('aria-expanded',o); }; $('pl').onclick=()=>menu($('list').hidden);
+const jump=p=>{ if(!W) return; menu(false); W.stop(); $('fade').classList.add('on'); setTimeout(()=>{ closed={}; W.go(p); if(cur===p) card(p); setTimeout(()=>$('fade').classList.remove('on'),90); },230); };
+$('list').onclick=e=>{ const b=e.target.closest('button'); if(b) jump(b.dataset.p); };
+$('tour').onclick=()=>{ if(!W) return; if($('tour').getAttribute('aria-pressed')==='true') W.stop(); else { menu(false); W.tour(); tip('Sit back. Drag or press a key any time to walk on your own.'); } };
+$('act').onclick=()=>{ if(cur==='top') jump('ub'); else jump('top'); };
+$('time').innerHTML=TM.map(([k,n])=>`<button data-t="${k}" aria-pressed="${k==='noon'}">${n}</button>`).join('');
+$('time').onclick=e=>{ let b=e.target.closest('button'); if(!b||!W) return; if(b.getAttribute('aria-pressed')==='true'){ b=b.nextElementSibling||$('time').firstElementChild; const f=document.activeElement===e.target; if(f) setTimeout(()=>b.focus()); } document.querySelectorAll('#time button').forEach(q=>q.setAttribute('aria-pressed',q===b)); W.time(b.dataset.t); };
+$('back').onclick=()=>{ if(parent!==window) parent.postMessage('registan-close','*'); else location.href='index.html#uz'; };
+addEventListener('message',e=>{ if(e.data==='registan-focus') $('c').focus(); });
+// plan of the ensemble
+$('map').innerHTML=`<svg viewBox="-108 -112 214 166" role="img" aria-label="Plan of the Registan. Click a building to go there."><rect class="q" x="-36" y="-40" width="72" height="88"/><g data-p="ub"><rect class="m" x="-104" y="-24" width="68" height="48"/><rect class="c" data-p="ubin" x="-84" y="-15" width="31" height="30"/><rect class="c" data-p="hall" x="-102" y="-5" width="10" height="10"/></g><g data-p="sd"><rect class="m" x="36" y="-24" width="64" height="48"/><rect class="c" data-p="sdin" x="53" y="-15" width="40" height="30"/></g><g data-p="tk"><rect class="m" x="-43" y="-104" width="86" height="64"/><rect class="c" data-p="tkin" x="-24" y="-97" width="48" height="40"/><rect data-p="gold" x="-46" y="-84" width="14" height="14" fill="#f6b021"/></g><path class="n" id="me" d="M0-9 6 7 0 3-6 7Z"/></svg>`;
+$('tip').onclick=()=>$('tip').hidden=true;
+$('map').onclick=e=>{ const q=e.target.closest('[data-p]'); jump(q?q.dataset.p:'square'); };
+const fail=m=>{ $('load').hidden=false; $('load').style.opacity=1; $('lp').textContent=m; $('gate').parentNode.style.display='none'; const b=document.createElement('button'); b.className='b go'; b.textContent='Back to the trip'; b.onclick=$('back').onclick; $('load').append(b); };
+const FACT=['Hidden under the arches of a college for astronomers.','Every star hall needs something to roll across the sky.','Best view in Samarkand, and you climbed for it.','A student’s cat would have loved this one.','Tigers chase deer. You chase yarn.','Tucked at the far end of the widest courtyard.','All that gold, and you spotted the wool.'];
+(async()=>{ if(!window.THREE) return fail('The 3D library did not load. Check your connection and open this page again.');
+ try { W=await startRegistan($('c'),{ mobile, still:matchMedia('(prefers-reduced-motion:reduce)').matches, got:store.get(), shot:window.__shot,
+  onProgress:p=>$('gate').style.strokeDashoffset=1-p, onZone:card, onFoot:f=>{ if(cur!=='top') $('act').hidden=!f; }, onTour:o=>{ $('tour').setAttribute('aria-pressed',o); $('tour').textContent=o?'Stop the walk':'Walk me round'; },
+  onMove:(x,z,a)=>$('me').setAttribute('transform',`translate(${x.toFixed(1)} ${z.toFixed(1)}) rotate(${(-a*57.2958).toFixed(1)})`),
+  onBall:(i,g)=>{ store.set([...g]); yarn(g); if(g.size>=3) try{ const v=JSON.parse(localStorage.getItem('fs-play'))||{}; v.uz={ s:g.size, t:`${g.size} of 7 yarn balls` }; localStorage.setItem('fs-play',JSON.stringify(v)); }catch{} if(g.size===3) setTimeout(()=>tip('Three found: the Registan stamp is in your passport.',7000),7500); if(g.size===7){ tip('All seven found. Look up over the square!',9000); setTimeout(()=>{ jump('steps'); [...$('time').children].forEach(q=>q.setAttribute('aria-pressed',q.dataset.t==='night')); W.time('night'); setTimeout(()=>W.fireworks(),900); },1400); } else tip(`Yarn ball ${g.size} of 7. ${FACT[i]}`); },
+  onLost:()=>fail('The graphics card dropped the scene. Open the Registan again to continue.') }); }
+ catch(e) { console.error(e); return fail('This browser could not draw the 3D scene. Try a newer browser or another device.'); }
+ const yarn=g=>$('yn').textContent=`${g.size??g.length} / 7`; window.yarn=yarn; yarn(store.get()); window.__w=W; $('load').style.opacity=0; setTimeout(()=>$('load').hidden=true,window.__shot?0:500);
+ tip(touch?'Drag to look. Use the stick or tap the ground to walk.':'Drag to look, W A S D or arrows to walk, Shift to run, or click the ground. Seven yarn balls are hidden inside.',9000);
+ const c=$('c'), pt={}; let moved=0,t0=0; const k=()=>1.9/Math.min(innerWidth,innerHeight)*(touch?1.35:1);
+ c.addEventListener('pointerdown',e=>{ c.focus({preventScroll:true}); if(touch) $('tip').hidden=true; menu(false); c.setPointerCapture(e.pointerId); pt.id=e.pointerId; pt.x=e.clientX; pt.y=e.clientY; moved=0; t0=e.timeStamp; c.classList.add('drag'); });
+ c.addEventListener('pointermove',e=>{ if(pt.id!==e.pointerId) return; const dx=e.clientX-pt.x, dy=e.clientY-pt.y; pt.x=e.clientX; pt.y=e.clientY; moved+=Math.abs(dx)+Math.abs(dy); if(moved>5) W.look(dx*k(),dy*k()); });
+ const up=e=>{ if(pt.id!==e.pointerId) return; pt.id=null; c.classList.remove('drag'); if(e.type==='pointerup'&&moved<8&&e.timeStamp-t0<350) W.walkTo(e.clientX,e.clientY); }; c.addEventListener('pointerup',up); c.addEventListener('pointercancel',up);
+ const KEYS=/^(w|a|s|d|q|e|shift|arrow(up|down|left|right))$/; addEventListener('keydown',e=>{ const n=e.key.toLowerCase(); if(n==='escape'){ if(!$('list').hidden) menu(false); else $('back').click(); return; } if(e.ctrlKey||e.metaKey||e.altKey||!KEYS.test(n)) return; if(n.startsWith('arrow')&&!$('list').hidden) return; W.key[n]=1; if(n.startsWith('arrow')) e.preventDefault(); }); addEventListener('keyup',e=>{ delete W.key[e.key.toLowerCase()]; }); addEventListener('blur',()=>{ for(const n in W.key) delete W.key[n]; });
+ const j=$('joy'), nub=j.firstElementChild; let jid=null; const jm=e=>{ const r=j.getBoundingClientRect(); let x=(e.clientX-r.left-r.width/2)/44, y=(e.clientY-r.top-r.height/2)/44; const l=Math.hypot(x,y), m=Math.max(1,l); nub.style.transform=`translate(${x/m*38}px,${y/m*38}px)`; W.st.run=l>1.35; W.move(Math.abs(x)<.12?0:x/m,Math.abs(y)<.12?0:y/m); };
+ j.addEventListener('pointerdown',e=>{ jid=e.pointerId; j.setPointerCapture(jid); jm(e); e.preventDefault(); }); j.addEventListener('pointermove',e=>{ if(e.pointerId===jid) jm(e); }); const je=e=>{ if(e.pointerId!==jid) return; jid=null; nub.style.transform=''; W.st.run=0; W.move(0,0); }; j.addEventListener('pointerup',je); j.addEventListener('pointercancel',je); c.focus({preventScroll:true});
+})();
+</script></body></html>

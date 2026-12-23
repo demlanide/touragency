@@ -24,7 +24,5 @@ jobs:
           tags: |
             ghcr.io/demlanide/touragency:latest
             ghcr.io/demlanide/touragency:${{ github.sha }}
-          build-args: |
-            VITE_GA_ID=
           cache-from: type=gha
           cache-to: type=gha,mode=max

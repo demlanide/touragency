@@ -1,4 +1,4 @@
-// Static SEO page generator. Runs AFTER `vite build`.
+// Static SEO page generator. Runs AFTER scripts/build.mjs.
 // Emits crawlable HTML (own <title>, meta, canonical, OG, Article JSON-LD, H1)
 // for every guide in content/guides.mjs, plus a /guides/ hub, sitemap.xml and
 // robots.txt — all written into dist/ so they ship with the normal build.
@@ -28,7 +28,7 @@ const fileFor = (urlPath) => join(urlPath.replace(/^\//, ''), 'index.html');
 
 const ctaBlock = () => `
       <aside class="cta">
-        <p>Ready to go? We build private, guided trips across Central Asia around your dates and interests.</p>
+        <p>We’re deciding which Central Asia trips to run first. Tell us which one you’d go on, and we’ll write if it opens.</p>
         <a class="cta-btn" href="${esc(site.ctaPath)}">${esc(site.ctaLabel)} &rarr;</a>
       </aside>`;
 
@@ -86,7 +86,7 @@ const page = (g) => {
   <body>
     <header class="g-header">
       <a class="brand" href="/">global nomad</a>
-      <nav><a href="/guides/">Guides</a><a href="${esc(site.ctaPath)}">Plan a tour</a></nav>
+      <nav><a href="/guides/">Guides</a><a href="${esc(site.ctaPath)}">Trip ideas</a></nav>
     </header>
     <main class="g-main">
       <p class="eyebrow">${esc(g.category)}</p>
@@ -139,7 +139,7 @@ const hubPage = () => {
   <body>
     <header class="g-header">
       <a class="brand" href="/">global nomad</a>
-      <nav><a href="/guides/">Guides</a><a href="${esc(site.ctaPath)}">Plan a tour</a></nav>
+      <nav><a href="/guides/">Guides</a><a href="${esc(site.ctaPath)}">Trip ideas</a></nav>
     </header>
     <main class="g-main">
       <p class="eyebrow">Central Asia</p>

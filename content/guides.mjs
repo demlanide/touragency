@@ -4,12 +4,12 @@
 
 export const site = {
   name: 'Global Nomad',
-  tagline: 'Private guided tours across Central Asia',
+  tagline: 'Central Asia by flying carpet',
   // Override at build time:  SITE_URL=https://yourdomain.com npm run build
   url: (process.env.SITE_URL || 'https://globalnomad.tours').replace(/\/$/, ''),
   // Where every CTA points (the lead form on the landing page):
-  ctaPath: '/#contact',
-  ctaLabel: 'Plan your private Central Asia trip',
+  ctaPath: '/#tours',
+  ctaLabel: 'See the trip ideas',
 };
 
 // Helper so article bodies stay readable.
