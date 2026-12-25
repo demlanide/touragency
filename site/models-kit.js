@@ -16,7 +16,7 @@ const swap=(t,im)=>{ if(t.image) t.dispose(); t.flipY=false; t.image=im; t.needs
 const dot=c=>{ const v=document.createElement('canvas'); v.width=v.height=1; const x=v.getContext('2d'); x.fillStyle=c; x.fillRect(0,0,1,1); return v; };
 const bitmap=(b,o={})=>createImageBitmap(b,{imageOrientation:'flipY',premultiplyAlpha:'none',...o});
 const raw=s=>{ const a=atob(s), b=new Uint8Array(a.length); for(let i=0;i<a.length;i++) b[i]=a.charCodeAt(i); return b; };
-function tex(n) { if(maps[n]) return maps[n]; const t=maps[n]=new T.Texture(n==='cut'?dot('rgba(0,0,0,0)'):dot('#'+(IX.avg[n]||'c8b090'))); t.name=n; t.q=0; t.colorSpace=T.SRGBColorSpace; t.wrapS=t.wrapT=n==='cut'?T.ClampToEdgeWrapping:T.RepeatWrapping; t.anisotropy=opt.anisotropy||4; t.needsUpdate=true; return t; }
+function tex(n) { if(maps[n]) return maps[n]; const t=maps[n]=new T.Texture(n.startsWith('cut')?dot('rgba(0,0,0,0)'):dot('#'+(IX.avg[n]||'c8b090'))); t.name=n; t.q=0; t.colorSpace=T.SRGBColorSpace; t.wrapS=t.wrapT=n.startsWith('cut')?T.ClampToEdgeWrapping:T.RepeatWrapping; t.anisotropy=opt.anisotropy||4; t.needsUpdate=true; return t; }
 async function thumb(n,s) { const t=tex(n); if(t.q) return; t.q=1; try { const im=await bitmap(new Blob([raw(s)],{type:'image/webp'})); if(t.q===1) swap(t,im); } catch {} }
 const asked=new Set(); function picture(n,rank=5) { const t=tex(n); if(asked.has(n)) return t; asked.add(n); add(rank,async()=>{ const im=await bitmap(await get(base+'t/'+n+(small&&IX.half.includes(n)?'_s':'')+'.webp'+ver)); t.q=2; swap(t,im); }).catch(e=>console.warn('picture',n,e.message)); return t; }
 const texture=async n=>picture(n,2);
@@ -26,11 +26,11 @@ function relief(n) { if(!(n in REL)||opt.relief===0) return null; if(flats[n]) r
 const scaled=async(f,max)=>{ const b=await get(base+'t/'+f+'.webp'+ver), o={imageOrientation:'flipY',colorSpaceConversion:'none'}; let im=await createImageBitmap(b,o); const k=max/Math.max(im.width,im.height); if(k<1){ const w=Math.round(im.width*k), h=Math.round(im.height*k); im.close(); im=await createImageBitmap(b,{...o,resizeWidth:w,resizeHeight:h,resizeQuality:'high'}); } return im; };
 function sharpen() { sharp=true; for(const [f,t] of later.splice(0)) add(()=>12+(parts_[f.slice(0,-2)]?.()??0),async()=>swap(t,await scaled(f,opt.relief||1024))).catch(()=>{}); return new Promise(r=>{ idle.push(r); if(!busy&&!jobs.length) add(0,async()=>{},1); }); }
 // Painted twigs and grass (cut.webp): edges are cut out by the picture's alpha, kept full in the distance and smoothed by multisampling
-function cut(m) { const was=m.onBeforeCompile, key=m.customProgramCacheKey?.bind(m), soft=opt.softCut!==false; m.alphaTest=.5; m.alphaToCoverage=soft; m.side=T.DoubleSide; m.customProgramCacheKey=()=>(key?key():'')+'cut'+soft;
-  m.onBeforeCompile=(s,r)=>{ was&&was.call(m,s,r); s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>',`float cutA=diffuseColor.a;{vec2 q=vMapUv*2048.;float l=.5*log2(max(max(dot(dFdx(q),dFdx(q)),dot(dFdy(q),dFdy(q))),1.));cutA*=1.+l*.2;}${soft?'cutA=clamp((cutA-.5)/max(fwidth(cutA),1e-3)+.5,0.,1.);if(cutA<.04)discard;':'if(cutA<.5)discard;cutA=1.;'}`).replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a=cutA;'); }; return m; }
+function cut(m) { const was=m.onBeforeCompile, key=m.customProgramCacheKey?.bind(m), soft=opt.softCut!==false; m.alphaTest=.5; m.alphaToCoverage=soft; m.side=T.DoubleSide; m.customProgramCacheKey=()=>(key?key():'')+'cut'+soft+(m.map&&m.map.name);
+  m.onBeforeCompile=(s,r)=>{ was&&was.call(m,s,r); s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>',`float cutA=diffuseColor.a;{vec2 q=vMapUv*${m.map&&m.map.name==='cut'?'2048.':'1024.'};float l=.5*log2(max(max(dot(dFdx(q),dFdx(q)),dot(dFdy(q),dFdy(q))),1.));cutA*=1.+l*.2;}${soft?'cutA=clamp((cutA-.5)/max(fwidth(cutA),1e-3)+.5,0.,1.);if(cutA<.04)discard;':'if(cutA<.5)discard;cutA=1.;'}`).replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a=cutA;'); }; return m; }
 /* ---------- shapes ---------- */
 const parts_={}; // how soon each picture is needed: the nearest model that wears it
-function matOf(d) { if(!mats[d.mat]) { if(!d.uv) mats[d.mat]=opt.material(d.mat,null,null,0); else { const m=opt.material(d.mat,tex(d.mat),relief(d.mat),REL[d.mat]??.1); mats[d.mat]=d.mat==='cut'?cut(m):m; } } return mats[d.mat]; }
+function matOf(d) { if(!mats[d.mat]) { if(!d.uv) mats[d.mat]=opt.material(d.mat,null,null,0); else { const m=opt.material(d.mat,tex(d.mat),relief(d.mat),REL[d.mat]??.1); mats[d.mat]=d.mat.startsWith('cut')?cut(m):m; } } return mats[d.mat]; }
 // the model with nothing in it yet: right size, right bones, right materials
 function stub(name) { if(parts[name]) return parts[name]; const got=IX.m[name][1].map(d=>{ const g=new T.BufferGeometry(), a=new T.Vector3(...d.lo), b=new T.Vector3(...d.sc).add(a); g.boundingBox=new T.Box3(a,b); g.boundingSphere=g.boundingBox.getBoundingSphere(new T.Sphere()); return { d, geo:g, mat:matOf(d), name:d.mat, bones:d.bones, mask:null, fur:d.fur, then:[] }; });
   // layered pile: the same skin drawn several times, each copy a little further out and cut by the height picture
@@ -106,3 +106,14 @@ window.Pace = (levels, start, slow, apply) => { const R=window.devicePixelRatio|
   return { get level(){ return levels[i]; }, tick(ms) { if(ms>400||ms<=0){ skip=8; return; } if(skip-->0) return; n.push(ms); if(n.length<40) return; const m=n.sort((a,b)=>a-b)[20]; n=[];
     if(dir<0){ dir=0; if(m>was*.9){ noDown=true; set(i+1); return; } } else if(dir>0){ dir=0; if(m>21){ noUp=true; set(i-1); return; } }
     if(m>slow&&i>0&&!noDown){ was=m; dir=-1; noUp=true; set(i-1); } else if(m<18.5&&i<levels.length-1&&!noUp){ if(++calm>2){ dir=1; set(i+1); } } else calm=0; } }; };
+
+// Ground. Grey photographs of real sand, grass and rock laid over the painted terrain, with their own fine relief close to the eye
+window.Ground = (()=>{ const u={ gS:{value:null}, gG:{value:null}, gR:{value:null} }; let on=false;
+function use(T,s) { if(!on){ on=true; const px=()=>{ const t=new T.DataTexture(new Uint8Array([128,128,128,255]),1,1); t.needsUpdate=true; return t; }; for(const k in u) u[k].value=px();
+    const go=()=>[['gS','sand'],['gG','grass'],['gR','rock']].forEach(([k,n])=>{ const i=new Image(); i.onload=()=>{ const t=new T.Texture(i); t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=8; t.needsUpdate=true; u[k].value=t; }; i.src='t/gd_'+n+'.webp'+(window.KIT.v?'?v='+window.KIT.v:''); });
+    window.__shot?go():setTimeout(go,1800); }
+  Object.assign(s.uniforms,u); }
+return { use,
+  frag:'uniform sampler2D gS,gG,gR;float gd2(sampler2D t,vec2 p){return (texture2D(t,p*.19).r-.5)+(texture2D(t,p.yx*vec2(.053,-.053)+.31).r-.5)*.8;}float gGw,gRw;vec3 gN;',
+  color:k=>`{gN=inverseTransformDirection(normalize(vNormal),viewMatrix);gGw=smoothstep(-.03,.05,diffuseColor.g-diffuseColor.r);gRw=1.-smoothstep(.6,.82,abs(gN.y));float a=mix(gd2(gS,vW.xz),gd2(gG,vW.xz),gGw);vec3 b=abs(gN);b/=b.x+b.y+b.z;float r=gd2(gR,vW.zy)*b.x+gd2(gR,vW.xz)*b.y+gd2(gR,vW.xy)*b.z;float d=length(vW-cameraPosition);diffuseColor.rgb*=1.+mix(a,r,gRw)*${k.toFixed(2)}*mix(1.,.45,smoothstep(20.,160.,d));}`,
+  normal:k=>`{float d=length(vW-cameraPosition),nf=(1.-smoothstep(14.,60.,d))*(1.-gRw);if(nf>0.){vec2 p=vW.xz*.19;const float e=.0035;vec3 c=vec3(texture2D(gS,p).r,texture2D(gS,p+vec2(e,0.)).r,texture2D(gS,p+vec2(0.,e)).r),g=vec3(texture2D(gG,p).r,texture2D(gG,p+vec2(e,0.)).r,texture2D(gG,p+vec2(0.,e)).r);c=mix(c,g,gGw);normal=normalize(normal-(viewMatrix*vec4(c.y-c.x,0.,c.z-c.x,0.)).xyz*${k.toFixed(2)}*nf);}}` }; })();
