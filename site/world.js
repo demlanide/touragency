@@ -72,12 +72,12 @@ function fx(m,o={}) { m.customProgramCacheKey=()=>'fx'+JSON.stringify(o); m.onBe
   if(o.bands) c+=`float bh=vW.y/3.1+vn(vW.xz*.16)*.9+vn(vW.xz*.6)*.16;float fb=fract(bh);float fw=fwidth(bh);float edg=smoothstep(0.,.1+fw*1.5,fb);diffuseColor.rgb*=mix(.8,1.,edg)*(1.+.06*step(.5,fract(floor(bh)*.5)));
     float cn=smoothstep(1.9,3.4,diffuseColor.r/max(diffuseColor.g,.01));float sq=vW.y/1.5+vn(vW.xz*.12)*1.3+vn(vW.xz*.7)*.18;float bi=floor(sq);float b3=fract(sin(bi*12.9)*437.5);vec3 bc=b3<.28?vec3(.33,.05,.04):b3<.5?vec3(.84,.38,.15):b3<.78?vec3(.62,.12,.05):vec3(.93,.62,.36);diffuseColor.rgb=mix(diffuseColor.rgb,bc*mix(.7,1.,smoothstep(0.,.22,fract(sq)))*(.9+.2*vn(vec2(vW.x+vW.z,vW.y*7.))),cn*.82);`;
   if(o.grain) c+='float gd=length(vW-cameraPosition);diffuseColor.rgb*=1.-.1*(1.-smoothstep(20.,90.,gd))*(vn(vec2(vW.x+vW.z*.6,vW.z-vW.x*.6+vW.y*3.)*4.)-.35);';
-  if(o.mt) c+=Mount.color(mobile,1.15); if(gd) c+=Ground.color(gd);
+  if(o.mt) c+=Mount.color(mobile,1.15); if(gd) c+=Ground.color(gd,o.mt,mobile);
   f=f.replace('#include <color_fragment>','#include <color_fragment>\n'+c);
   if(o.up||o.wind) f=f.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);');
   if(o.bump) f=f.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\n{vec3 wn=inverseTransformDirection(normal,viewMatrix);float nf=(1.-smoothstep(25.,110.,length(vW-cameraPosition)))*smoothstep(.35,.8,wn.y);if(nf>0.){vec2 q=vW.xz*.9+vW.y*vec2(1.1,.7);const float e=.14;\n#define FB(p) (vn(p)*.62+vn((p)*2.9)*.26)\nfloat a0=FB(q);vec3 g=vec3(FB(q+vec2(e,0.))-a0,0.,FB(q+vec2(0.,e))-a0)/e;normal=normalize(normal-(viewMatrix*vec4(g,0.)).xyz*${o.bump.toFixed(2)}*nf*(1.-uSt*.75));}}`);
   if(gd&&!mobile) f=f.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+Ground.normal(gd*1.6));
-  if(o.mt) f=f.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+Mount.normal);
+  if(o.mt) f=f.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+Mount.normal+(gd&&!mobile?Ground.rock:''));
   if(!o.flat) f=f.replace('#include <opaque_fragment>',`float rm=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),3.2);outgoingLight+=(uHor*.55+uSC*.25)*rm*${(o.rim??.32).toFixed(2)};${o.leaf?'vec3 lv=normalize(vW-cameraPosition);outgoingLight+=diffuseColor.rgb*uSC*pow(max(dot(lv,uSD),0.),3.)*1.1*(1.-uSt);':''}\n#include <opaque_fragment>`);
   s.fragmentShader=f.replace('#include <fog_fragment>','{float d=length(vW-cameraPosition);vec3 fv=(vW-cameraPosition)/d;float q=max(dot(fv,uSD),0.);vec3 fc=mix(uHor,uTop,pow(smoothstep(0.,.62,max(fv.y,0.)*.8),.62))+uSC*(pow(q,9.)*.2+pow(q,60.)*.3)*(1.-uSt);gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,pow(smoothstep(fogNear,fogFar,d),1.3));}');
 }; return m; }
