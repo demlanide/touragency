@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Who would go | Five Stans</title><link rel="icon" href="/icon.png">
+<style>
+:root{color-scheme:light;--ink:#1a1c46;--madder:#7a1024;--saff:#f6b021;--milk:#fff0df}*{box-sizing:border-box}
+body{margin:0;background:var(--milk);color:var(--ink);font:16px/1.45 system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:28px 20px 60px}
+h1{font-size:28px;margin:0 0 18px}h2{font-size:20px;margin:34px 0 10px}form{display:flex;gap:10px;flex-wrap:wrap;align-items:end}label{display:grid;gap:4px;font-weight:700}
+input{font:inherit;padding:10px 12px;border:2px solid #1a1c4660;min-width:280px}button{font:700 16px system-ui;padding:12px 18px;border:0;background:var(--saff);color:var(--ink);cursor:pointer}
+:focus-visible{outline:3px solid #1d3fb0;outline-offset:2px}.scroll{overflow-x:auto;background:#fff}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #1a1c4622;vertical-align:top}th{white-space:nowrap}.n{text-align:right;font-variant-numeric:tabular-nums}td.w{min-width:200px;white-space:pre-wrap;overflow-wrap:anywhere}#msg{color:#b4002f;font-weight:600}
+</style></head><body><main><h1>Who would go</h1>
+<form id="f"><label>Admin token<input id="k" type="password" autocomplete="current-password" required></label><button>Show the answers</button></form><p id="msg" role="alert"></p>
+<div id="out" hidden><p id="sum"></p><h2>By trip</h2><div class="scroll"><table id="by"></table></div><h2>Answers</h2><p><button id="csv" type="button">Download as CSV</button></p><div class="scroll"><table id="all"></table></div></div></main>
+<script>
+const $=i=>document.getElementById(i), NAMES={big:'The Grand Carpet',canyon:'Canyons and Lakes',songkul:'Yurts of Song-Kul',horses:'From Steppe to Issyk-Kul',cities:'Samarkand, Bukhara, Khiva',pamir:'The Pamir Highway',fire:'While Darvaza Burns',dusk:'Registan to Darvaza',own:'Their own route'};
+let L=[];
+// Everything goes in as text, never as HTML: strangers wrote it
+const table=(el,head,rows)=>{ el.replaceChildren(); const add=(tag,r)=>{ const tr=el.insertRow(); r.forEach((v,i)=>{ const c=document.createElement(tag); c.textContent=v??''; if(typeof v==='number'||head[i][1]==='n') c.className='n'; if(head[i][1]==='w'&&tag==='td') c.className='w'; tr.append(c); }); }; add('th',head.map(h=>h[0])); rows.forEach(r=>add('td',r)); };
+$('f').onsubmit=async e=>{ e.preventDefault(); $('msg').textContent=''; const h={'x-admin-token':$('k').value};
+  try { const [a,b]=await Promise.all(['/api/leads','/api/interest'].map(async u=>{ const r=await fetch(u,{headers:h}), j=await r.json(); if(!r.ok) throw new Error(j.error); return j; })); L=a.items;
+    const at=(t,k)=>(b.items.find(i=>i.type===t&&i.tour===k)||{n:0}).n, ids=Object.keys(NAMES), mine=k=>L.filter(l=>l.tourId===k);
+    $('sum').textContent=`Page loads: ${at('visit','')}. Answers: ${L.length}.`;
+    table($('by'),[['Trip'],['Opened','n'],['Would go','n'],['Travellers','n'],['Share','n']],ids.map(k=>{ const o=at('open',k), m=mine(k); return [NAMES[k],o,m.length,m.reduce((s,l)=>s+(l.adults||0)+(l.children||0),0),o?Math.round(m.length/o*100)+'%':'']; }).sort((x,y)=>y[2]-x[2]||y[1]-x[1]));
+    table($('all'),[['Date'],['Trip'],['When'],['Name'],['Email'],['Phone'],['Adults','n'],['Children','n'],['Route','w'],['Note','w']],L.map(l=>[new Date(l.createdAt).toLocaleString(),l.tour,l.dates,l.name,l.email,l.phone,l.adults,l.children,l.tourId==='own'?l.route:'',l.notes]));
+    $('out').hidden=false; } catch(err) { $('msg').textContent=err.message||'Could not load.'; } };
+$('csv').onclick=()=>{ const K=['createdAt','source','tour','dates','name','email','phone','adults','children','days','price','route','notes'], q=v=>{ v=String(v??''); if(/^[=+\-@\t\r]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; }; const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+[K.join(','),...L.map(l=>K.map(k=>q(l[k])).join(','))].join('\r\n')],{type:'text/csv'})); a.download='five-stans-answers.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),9000); };
+</script></body></html>
