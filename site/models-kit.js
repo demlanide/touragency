@@ -73,7 +73,7 @@ const hand=(d,u)=>{ hD.copy(d).normalize(); hU.copy(u).addScaledVector(hD,-u.dot
 function wave(b,k,t) { const A=1.2, w=Math.sin(t*8), lag=Math.sin(t*8-.7); b.armR.rotation.set(-.1*k,0,A*k); Qa.setFromEuler(Eu.set(-.1,0,A));
   const f=.1+w*.24; v1.set(Math.sin(f),Math.cos(f),-.16).normalize().applyQuaternion(Qf.copy(Qa).invert()); Qf.setFromUnitVectors(v0,v1); b.foreR.quaternion.copy(I).slerp(Qf,k);
   if(b.handR) { const g=.06+lag*.42; Qh.copy(Qa).multiply(Qf).invert().multiply(hand(wd.set(Math.sin(g),Math.cos(g),-.1),wu.set(0,.1,1))).multiply(rest); b.handR.quaternion.copy(I).slerp(Qh,k); } }
-return { cut, mat:n=>mats[n], wave, relief, sharpen, open, stub, make, parts, texture, load, pause(v){ paused=v; pump(); }, hold(v){ held=v; pump(); }, get left(){ return jobs.length+busy; } };
+return { cut, mat:n=>{ if(!mats[n]&&n in IX.avg){ matOf({ mat:n, uv:1 }); parts_[n]=parts_[n]||(()=>0); picture(n,()=>3); } return mats[n]; }, wave, relief, sharpen, open, stub, make, parts, texture, load, pause(v){ paused=v; pump(); }, hold(v){ held=v; pump(); }, get left(){ return jobs.length+busy; } };
 };
 
 // Mountains. ridge: sharp crests with spurs running off them. The material then works out, pixel by pixel,
@@ -119,3 +119,6 @@ return { use,
   // the same photograph as relief on the rock faces
   rock:`if(mK>.01){float d=length(vW-cameraPosition),q=(1.-smoothstep(130.,330.,d))*mK*mix(1.,.3,mS);if(q>.02){const float e=.3;float h=gtr(vW,.021);vec3 gr=vec3(gtr(vW+vec3(e,0.,0.),.021)-h,gtr(vW+vec3(0.,e,0.),.021)-h,gtr(vW+vec3(0.,0.,e),.021)-h)/e*1.5*q;vec3 n0=inverseTransformDirection(normal,viewMatrix);n0=normalize(n0-(gr-n0*dot(gr,n0)));normal=normalize((viewMatrix*vec4(n0,0.)).xyz);}}`,
   normal:k=>`{float d=length(vW-cameraPosition),nf=(1.-smoothstep(14.,60.,d))*(1.-gRw);if(nf>0.){vec2 p=vW.xz*.19;const float e=.0035;vec3 c=vec3(texture2D(gS,p).r,texture2D(gS,p+vec2(e,0.)).r,texture2D(gS,p+vec2(0.,e)).r),g=vec3(texture2D(gG,p).r,texture2D(gG,p+vec2(e,0.)).r,texture2D(gG,p+vec2(0.,e)).r);c=mix(c,g,gGw);normal=normalize(normal-(viewMatrix*vec4(c.y-c.x,0.,c.z-c.x,0.)).xyz*${k.toFixed(2)}*nf);}}` }; })();
+
+// Shine: metal and glaze pick up the sky, the ground and the sun around them. k = 'metal' or how glossy 0..1
+window.Shine = k=>`{vec3 sN=inverseTransformDirection(normal,viewMatrix),sV=normalize(cameraPosition-vW),sR=reflect(-sV,sN);float sf=pow(1.-clamp(dot(sN,sV),0.,1.),4.);vec3 sG=mix(uHor*.34,uHor*.16,smoothstep(0.,-.7,sR.y)),sS=mix(uHor*1.15,uTop,smoothstep(.02,.75,sR.y));vec3 sE=mix(sG,sS,smoothstep(-.09,.07,sR.y));float ss=max(dot(sR,uSD),0.);sE+=uSC*(pow(ss,18.)*.55+pow(ss,160.)*2.2);`+(k==='metal'?'outgoingLight=outgoingLight*.42+diffuseColor.rgb*sE*1.25+sE*sf*.35;}':`outgoingLight+=sE*(${(k*.1).toFixed(3)}+sf*${(.12+k*.5).toFixed(3)})*(.35+.65*clamp(dot(diffuseColor.rgb,vec3(1.)),0.,1.));}`);
